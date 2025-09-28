@@ -1,0 +1,505 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Monty Hall Problem Game</title>
+    <style>
+      body {
+        font-family: "Arial", sans-serif;
+        margin: 0;
+        padding: 20px;
+        background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+        color: white;
+        min-height: 100vh;
+      }
+
+      .container {
+        display: flex;
+        gap: 30px;
+        max-width: 1400px;
+        margin: 0 auto;
+      }
+
+      .game-area {
+        flex: 2;
+        background: rgba(255, 255, 255, 0.1);
+        backdrop-filter: blur(10px);
+        border-radius: 15px;
+        padding: 30px;
+        box-shadow: 0 8px 32px rgba(0, 0, 0, 0.3);
+      }
+
+      .stats-area {
+        flex: 1;
+        background: rgba(255, 255, 255, 0.1);
+        backdrop-filter: blur(10px);
+        border-radius: 15px;
+        padding: 30px;
+        box-shadow: 0 8px 32px rgba(0, 0, 0, 0.3);
+      }
+
+      h1 {
+        text-align: center;
+        margin-bottom: 30px;
+        font-size: 2.5em;
+        text-shadow: 2px 2px 4px rgba(0, 0, 0, 0.3);
+      }
+
+      .doors-container {
+        display: flex;
+        justify-content: center;
+        gap: 20px;
+        margin: 40px 0;
+      }
+
+      .door {
+        width: 120px;
+        height: 180px;
+        background: linear-gradient(135deg, #8b4513 0%, #d2691e 100%);
+        border: 3px solid #654321;
+        border-radius: 10px;
+        cursor: pointer;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 24px;
+        font-weight: bold;
+        color: white;
+        text-shadow: 2px 2px 4px rgba(0, 0, 0, 0.5);
+        transition: all 0.3s ease;
+        position: relative;
+      }
+
+      .door:hover {
+        transform: translateY(-5px);
+        box-shadow: 0 10px 20px rgba(0, 0, 0, 0.3);
+      }
+
+      .door.selected {
+        border: 5px solid #ffd700;
+        box-shadow: 0 0 20px rgba(255, 215, 0, 0.5);
+      }
+
+      .door.opened {
+        background: rgba(255, 255, 255, 0.2);
+        cursor: not-allowed;
+      }
+
+      .door-content {
+        font-size: 60px;
+        display: none;
+      }
+
+      .door.opened .door-content {
+        display: block;
+      }
+
+      .door.opened .door-number {
+        display: none;
+      }
+
+      .game-status {
+        text-align: center;
+        font-size: 1.3em;
+        margin: 30px 0;
+        min-height: 60px;
+        background: rgba(255, 255, 255, 0.1);
+        padding: 20px;
+        border-radius: 10px;
+        border-left: 5px solid #ffd700;
+      }
+
+      .buttons {
+        display: flex;
+        justify-content: center;
+        gap: 20px;
+        margin: 30px 0;
+      }
+
+      button {
+        padding: 15px 30px;
+        font-size: 1.1em;
+        border: none;
+        border-radius: 25px;
+        cursor: pointer;
+        font-weight: bold;
+        transition: all 0.3s ease;
+        text-transform: uppercase;
+      }
+
+      button:hover {
+        transform: translateY(-2px);
+        box-shadow: 0 5px 15px rgba(0, 0, 0, 0.3);
+      }
+
+      .stay-btn {
+        background: linear-gradient(135deg, #ff6b6b, #ee5a24);
+        color: white;
+      }
+
+      .switch-btn {
+        background: linear-gradient(135deg, #00d2d3, #54a0ff);
+        color: white;
+      }
+
+      .new-game-btn {
+        background: linear-gradient(135deg, #5f27cd, #341f97);
+        color: white;
+      }
+
+      .results-table {
+        width: 100%;
+        border-collapse: collapse;
+        margin-top: 20px;
+        background: rgba(255, 255, 255, 0.1);
+        border-radius: 10px;
+        overflow: hidden;
+      }
+
+      .results-table th,
+      .results-table td {
+        padding: 12px;
+        text-align: center;
+        border-bottom: 1px solid rgba(255, 255, 255, 0.2);
+      }
+
+      .results-table th {
+        background: rgba(255, 255, 255, 0.2);
+        font-weight: bold;
+      }
+
+      .win {
+        color: #2ed573;
+        font-weight: bold;
+      }
+
+      .lose {
+        color: #ff6b6b;
+        font-weight: bold;
+      }
+
+      .statistics {
+        margin-top: 30px;
+        padding: 20px;
+        background: rgba(255, 255, 255, 0.1);
+        border-radius: 10px;
+        border-left: 5px solid #2ed573;
+      }
+
+      .stat-item {
+        display: flex;
+        justify-content: space-between;
+        margin: 10px 0;
+        font-size: 1.1em;
+      }
+
+      .clear-btn {
+        background: linear-gradient(135deg, #ff6b6b, #ee5a24);
+        color: white;
+        margin-top: 15px;
+        width: 100%;
+      }
+      tbody {
+        max-height: 300px; /* Set your desired height */
+        overflow-y: auto; /* Enable vertical scrolling */
+        display: block; /* Required for scrolling to work */
+      }
+
+      thead,
+      tbody tr {
+        display: table;
+        width: 100%;
+        table-layout: fixed; /* Optional: for consistent column widths */
+      }
+    </style>
+  </head>
+  <body>
+    <div class="container">
+      <div class="game-area">
+        <h1>🎪 Monty Hall Problem 🎪</h1>
+
+        <div class="game-status" id="gameStatus">
+          Choose a door! Behind one door is a car 🚗, behind the other two are
+          goats 🐐
+        </div>
+
+        <div class="doors-container">
+          <div class="door" id="door1" onclick="selectDoor(1)">
+            <span class="door-number">Door 1</span>
+            <span class="door-content" id="content1"></span>
+          </div>
+          <div class="door" id="door2" onclick="selectDoor(2)">
+            <span class="door-number">Door 2</span>
+            <span class="door-content" id="content2"></span>
+          </div>
+          <div class="door" id="door3" onclick="selectDoor(3)">
+            <span class="door-number">Door 3</span>
+            <span class="door-content" id="content3"></span>
+          </div>
+        </div>
+
+        <div class="buttons">
+          <button
+            class="stay-btn"
+            id="stayBtn"
+            onclick="makeChoice(false)"
+            style="display: none"
+          >
+            Stay with Door <span id="stayDoorNum"></span>
+          </button>
+          <button
+            class="switch-btn"
+            id="switchBtn"
+            onclick="makeChoice(true)"
+            style="display: none"
+          >
+            Switch to Door <span id="switchDoorNum"></span>
+          </button>
+          <button
+            class="new-game-btn"
+            id="newGameBtn"
+            onclick="startNewGame()"
+            style="display: none"
+          >
+            New Game
+          </button>
+        </div>
+      </div>
+
+      <div class="stats-area">
+        <h2>📊 Game Statistics</h2>
+
+        <table class="results-table">
+          <thead>
+            <tr>
+              <th>Game #</th>
+              <th>Switched?</th>
+              <th>Result</th>
+            </tr>
+          </thead>
+          <tbody id="resultsBody"></tbody>
+        </table>
+
+        <div class="statistics">
+          <h3>Overall Statistics</h3>
+          <div class="stat-item">
+            <span>Total Games:</span>
+            <span id="totalGames">0</span>
+          </div>
+          <div class="stat-item">
+            <span>Games Won (Switched):</span>
+            <span id="switchWins">0</span>
+          </div>
+          <div class="stat-item">
+            <span>Games Won (Stayed):</span>
+            <span id="stayWins">0</span>
+          </div>
+          <div class="stat-item">
+            <span>Switch Success Rate:</span>
+            <span id="switchRate">0%</span>
+          </div>
+          <div class="stat-item">
+            <span>Stay Success Rate:</span>
+            <span id="stayRate">0%</span>
+          </div>
+
+          <button class="clear-btn" onclick="clearStatistics()">
+            Clear Statistics
+          </button>
+        </div>
+      </div>
+    </div>
+
+    <script>
+      let gameData = {
+        carDoor: 0,
+        selectedDoor: 0,
+        openedDoor: 0,
+        gameState: "selecting", // 'selecting', 'choosing', 'finished'
+        gameHistory: [],
+      };
+
+      function startNewGame() {
+        // Reset game state
+        gameData.carDoor = Math.floor(Math.random() * 3) + 1;
+        gameData.selectedDoor = 0;
+        gameData.openedDoor = 0;
+        gameData.gameState = "selecting";
+
+        // Reset UI
+        document.getElementById("gameStatus").textContent =
+          "Choose a door! Behind one door is a car 🚗, behind the other two are goats 🐐";
+
+        // Reset doors
+        for (let i = 1; i <= 3; i++) {
+          const door = document.getElementById(`door${i}`);
+          door.classList.remove("selected", "opened");
+          door.style.pointerEvents = "auto";
+          document.getElementById(`content${i}`).textContent = "";
+        }
+
+        // Reset buttons
+        document.getElementById("stayBtn").style.display = "none";
+        document.getElementById("switchBtn").style.display = "none";
+        document.getElementById("newGameBtn").style.display = "none";
+      }
+
+      function selectDoor(doorNumber) {
+        if (gameData.gameState !== "selecting") return;
+
+        gameData.selectedDoor = doorNumber;
+
+        // Visual feedback
+        for (let i = 1; i <= 3; i++) {
+          document.getElementById(`door${i}`).classList.remove("selected");
+        }
+        document.getElementById(`door${doorNumber}`).classList.add("selected");
+
+        // Host opens a door with a goat
+        let availableDoors = [1, 2, 3].filter(
+          (d) => d !== doorNumber && d !== gameData.carDoor
+        );
+        if (availableDoors.length === 0) {
+          // Selected door has the car, open any other door
+          availableDoors = [1, 2, 3].filter((d) => d !== doorNumber);
+        }
+        gameData.openedDoor =
+          availableDoors[Math.floor(Math.random() * availableDoors.length)];
+
+        // Open the door
+        const openedDoorElement = document.getElementById(
+          `door${gameData.openedDoor}`
+        );
+        openedDoorElement.classList.add("opened");
+        openedDoorElement.style.pointerEvents = "none";
+        document.getElementById(`content${gameData.openedDoor}`).textContent =
+          "🐐";
+
+        // Update game status
+        const remainingDoor = [1, 2, 3].find(
+          (d) => d !== doorNumber && d !== gameData.openedDoor
+        );
+        document.getElementById(
+          "gameStatus"
+        ).textContent = `I've opened Door ${gameData.openedDoor} with a goat! Do you want to stay with Door ${doorNumber} or switch to Door ${remainingDoor}?`;
+
+        // Show choice buttons
+        document.getElementById("stayDoorNum").textContent = doorNumber;
+        document.getElementById("switchDoorNum").textContent = remainingDoor;
+        document.getElementById("stayBtn").style.display = "inline-block";
+        document.getElementById("switchBtn").style.display = "inline-block";
+
+        gameData.gameState = "choosing";
+      }
+
+      function makeChoice(switched) {
+        if (gameData.gameState !== "choosing") return;
+
+        let finalDoor;
+        if (switched) {
+          finalDoor = [1, 2, 3].find(
+            (d) => d !== gameData.selectedDoor && d !== gameData.openedDoor
+          );
+        } else {
+          finalDoor = gameData.selectedDoor;
+        }
+
+        const won = finalDoor === gameData.carDoor;
+
+        // Show all doors
+        for (let i = 1; i <= 3; i++) {
+          const door = document.getElementById(`door${i}`);
+          door.classList.add("opened");
+          door.style.pointerEvents = "none";
+          const content = i === gameData.carDoor ? "🚗" : "🐐";
+          document.getElementById(`content${i}`).textContent = content;
+        }
+
+        // Update game status
+        const result = won ? "You Won! 🎉" : "You Lost! 😢";
+        const choice = switched ? "switched" : "stayed";
+        document.getElementById(
+          "gameStatus"
+        ).textContent = `${result} You ${choice} and got ${
+          won ? "the car" : "a goat"
+        }!`;
+
+        // Record the game
+        gameData.gameHistory.push({
+          switched: switched,
+          won: won,
+        });
+
+        // Update statistics
+        updateStatistics();
+
+        // Hide choice buttons, show new game button
+        document.getElementById("stayBtn").style.display = "none";
+        document.getElementById("switchBtn").style.display = "none";
+        document.getElementById("newGameBtn").style.display = "inline-block";
+
+        gameData.gameState = "finished";
+      }
+
+      function updateStatistics() {
+        const history = gameData.gameHistory;
+        const totalGames = history.length;
+
+        // Update results table
+        const resultsBody = document.getElementById("resultsBody");
+        const newRow = resultsBody.insertRow(0);
+
+        const gameNum = newRow.insertCell(0);
+        const switched = newRow.insertCell(1);
+        const result = newRow.insertCell(2);
+
+        gameNum.textContent = totalGames;
+        switched.textContent = history[history.length - 1].switched
+          ? "Yes"
+          : "No";
+        result.textContent = history[history.length - 1].won ? "Won" : "Lost";
+        result.className = history[history.length - 1].won ? "win" : "lose";
+
+        // Calculate statistics
+        const switchGames = history.filter((game) => game.switched);
+        const stayGames = history.filter((game) => !game.switched);
+        const switchWins = switchGames.filter((game) => game.won).length;
+        const stayWins = stayGames.filter((game) => game.won).length;
+
+        const switchRate =
+          switchGames.length > 0
+            ? Math.round((switchWins / switchGames.length) * 100)
+            : 0;
+        const stayRate =
+          stayGames.length > 0
+            ? Math.round((stayWins / stayGames.length) * 100)
+            : 0;
+
+        // Update statistics display
+        document.getElementById("totalGames").textContent = totalGames;
+        document.getElementById(
+          "switchWins"
+        ).textContent = `${switchWins}/${switchGames.length}`;
+        document.getElementById(
+          "stayWins"
+        ).textContent = `${stayWins}/${stayGames.length}`;
+        document.getElementById("switchRate").textContent = `${switchRate}%`;
+        document.getElementById("stayRate").textContent = `${stayRate}%`;
+      }
+
+      function clearStatistics() {
+        gameData.gameHistory = [];
+        document.getElementById("resultsBody").innerHTML = "";
+        document.getElementById("totalGames").textContent = "0";
+        document.getElementById("switchWins").textContent = "0";
+        document.getElementById("stayWins").textContent = "0";
+        document.getElementById("switchRate").textContent = "0%";
+        document.getElementById("stayRate").textContent = "0%";
+      }
+
+      // Initialize the game
+      startNewGame();
+    </script>
+  </body>
+</html>
